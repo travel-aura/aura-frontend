@@ -12,6 +12,9 @@ import { translateTag, t } from "@/lib/i18n";
 import type { AuraWithUser, Aura, Place, PlaceResponse } from "../../../../../shared/aura-schema";
 
 import AvatarImage from "@/components/AvatarImage";
+import { ActionSheet, MoreButton } from "@/components/moderation/Sheet";
+import ReportSheet from "@/components/moderation/ReportSheet";
+import BlockSheet from "@/components/moderation/BlockSheet";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -122,6 +125,9 @@ export default function PostDetailClient({ initialPost, postId }: Props) {
   const [authToast, setAuthToast] = useState<string | null>(null);
   const [authRedirect, setAuthRedirect] = useState<string>("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [showMapPicker, setShowMapPicker] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
@@ -317,7 +323,7 @@ export default function PostDetailClient({ initialPost, postId }: Props) {
               />
             </div>
             <span className="text-[15px] font-semibold text-[#1A1613]">
-              {post.user?.name || post.user_name || post.user?.email?.split("@")[0]}
+              {post.user?.name || post.user_name || t("vieuuUser", language)}
             </span>
           </Link>
         </div>
@@ -352,8 +358,19 @@ export default function PostDetailClient({ initialPost, postId }: Props) {
               : <ShareIcon className="size-5 text-[#1A1613]" />
             }
           </button>
+
+          {!isOwnPost && (
+            <MoreButton
+              label={t('moreOptions', language)}
+              onClick={() => { if (requireAuth(t('signUpToReport', language))) setShowMore(true); }}
+            />
+          )}
         </div>
       </div>
+
+      {isOwnPost && post.is_hidden && (
+        <p className="mx-4 mb-2 rounded-xl bg-[#F9ECE7] px-3.5 py-2.5 text-[13px] text-[#8A3F22]">{t('hiddenPostNotice', language)}</p>
+      )}
 
       {/* ── Scrollable body ─────────────────────────────────────────────────────── */}
       <div
@@ -661,6 +678,34 @@ export default function PostDetailClient({ initialPost, postId }: Props) {
       </div>
 
       {/* ── Delete confirmation sheet ─────────────────────────────────────────── */}
+      {!isOwnPost && (
+        <>
+          <ActionSheet
+            open={showMore}
+            onClose={() => setShowMore(false)}
+            label={t('moreOptions', language)}
+            cancelLabel={t('cancel', language)}
+            actions={[
+              { label: t('reportPost', language), onClick: () => setShowReport(true) },
+              {
+                label: t('blockUser', language).replace('{name}', post.user?.name || post.user_name || t('vieuuUser', language)),
+                onClick: () => setShowBlock(true),
+                danger: true,
+              },
+            ]}
+          />
+          <ReportSheet open={showReport} onClose={() => setShowReport(false)} target={{ auraId: post.id }} language={language} />
+          <BlockSheet
+            open={showBlock}
+            onClose={() => setShowBlock(false)}
+            userId={post.user_id}
+            name={post.user?.name || post.user_name || t('vieuuUser', language)}
+            language={language}
+            onBlocked={() => router.replace("/")}
+          />
+        </>
+      )}
+
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-end" onClick={() => setShowDeleteConfirm(false)}>
           <div className="w-full rounded-t-2xl bg-[#F9F6F0] px-4 pt-5 pb-8 shadow-xl" onClick={(e) => e.stopPropagation()}>

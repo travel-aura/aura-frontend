@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { API_BASE } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { useAuth } from "@/context/AuthContext";
@@ -13,6 +14,7 @@ export default function SettingsPage() {
   const { token, ready, logout } = useAuth();
   const { language } = useLanguage();
   const [email, setEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [confirmText, setConfirmText] = useState("");
@@ -24,7 +26,7 @@ export default function SettingsPage() {
     if (!token) { router.replace("/login"); return; }
     fetch(`${API_BASE}/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setEmail(d?.user?.email ?? d?.email ?? null))
+      .then((d) => { setEmail(d?.user?.email ?? d?.email ?? null); setIsAdmin(!!d?.user?.is_admin); })
       .catch(() => {});
   }, [ready, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -83,6 +85,33 @@ export default function SettingsPage() {
           >
             {loggingOut ? t("loggingOut", language) : t("logOut", language)}
           </button>
+        </div>
+
+        {/* Privacy and safety */}
+        <div className="mt-4 overflow-hidden rounded-2xl bg-[#EDE6D9]">
+          <Link href="/settings/blocked" className="flex items-center justify-between px-4 py-3.5 text-[15px] font-semibold text-[#1A1613]">
+            {t("blockedAccounts", language)}
+            <span aria-hidden="true" className="text-[#A09080]">›</span>
+          </Link>
+          {isAdmin && (
+            <Link href="/admin/moderation" className="flex items-center justify-between border-t border-[#D4C4A8] px-4 py-3.5 text-[15px] font-semibold text-[#1A1613]">
+              {t("moderation", language)}
+              <span aria-hidden="true" className="text-[#A09080]">›</span>
+            </Link>
+          )}
+        </div>
+
+        {/* Legal */}
+        <p className="mt-6 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#A09080]">{t("legal", language)}</p>
+        <div className="overflow-hidden rounded-2xl bg-[#EDE6D9]">
+          <Link href="/privacy" className="flex items-center justify-between px-4 py-3.5 text-[15px] font-semibold text-[#1A1613]">
+            {t("privacyPolicy", language)}
+            <span aria-hidden="true" className="text-[#A09080]">›</span>
+          </Link>
+          <Link href="/terms" className="flex items-center justify-between px-4 py-3.5 text-[15px] font-semibold text-[#1A1613] border-t border-[#D4C4A8]">
+            {t("termsOfUse", language)}
+            <span aria-hidden="true" className="text-[#A09080]">›</span>
+          </Link>
         </div>
 
         {/* Delete account */}

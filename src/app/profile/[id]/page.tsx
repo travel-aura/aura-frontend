@@ -16,6 +16,9 @@ import CommonGround from "@/components/profile/CommonGround";
 import { toCityEntries } from "@/components/CityList";
 import { buildGuides, filterByCountry } from "@/lib/atlas";
 import { getUserId } from "@/lib/auth";
+import { ActionSheet, MoreButton } from "@/components/moderation/Sheet";
+import ReportSheet from "@/components/moderation/ReportSheet";
+import BlockSheet from "@/components/moderation/BlockSheet";
 
 const TABS = ["Guides", "Posts"] as const;
 type Tab = (typeof TABS)[number];
@@ -39,6 +42,9 @@ export default function PublicProfilePage() {
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [viewerId, setViewerId] = useState<string | null>(null);
+  const [showMore, setShowMore] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
 
   useEffect(() => { setViewerId(getUserId()); }, []);
 
@@ -167,8 +173,35 @@ export default function PublicProfilePage() {
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <span className="text-[17px] font-bold text-[#1A1613]">{profile.name}</span>
+        <span className="min-w-0 flex-1 truncate text-[17px] font-bold text-[#1A1613]">{profile.name}</span>
+        {viewerId && viewerId !== userId && (
+          <MoreButton label={t('moreOptions', language)} onClick={() => setShowMore(true)} />
+        )}
       </div>
+
+      {viewerId && viewerId !== userId && (
+        <>
+          <ActionSheet
+            open={showMore}
+            onClose={() => setShowMore(false)}
+            label={t('moreOptions', language)}
+            cancelLabel={t('cancel', language)}
+            actions={[
+              { label: t('reportUser', language), onClick: () => setShowReport(true) },
+              { label: t('blockUser', language).replace('{name}', profile.name), onClick: () => setShowBlock(true), danger: true },
+            ]}
+          />
+          <ReportSheet open={showReport} onClose={() => setShowReport(false)} target={{ userId }} language={language} />
+          <BlockSheet
+            open={showBlock}
+            onClose={() => setShowBlock(false)}
+            userId={userId}
+            name={profile.name}
+            language={language}
+            onBlocked={() => router.replace("/")}
+          />
+        </>
+      )}
 
       <div className="flex-1 overflow-y-auto pb-6">
         <div className="lg:max-w-[740px] lg:mx-auto">

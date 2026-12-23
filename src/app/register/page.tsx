@@ -216,6 +216,13 @@ function RegisterForm() {
 
           {/* Submit button */}
           {error && <p className="text-sm text-red-500">{error}</p>}
+          <p className="pt-2 text-[12px] leading-relaxed text-[#6B5F52]">
+            {t('signupAgreeStart', language)}
+            <Link href="/terms" target="_blank" className="font-semibold text-[#B85C38]">{t('termsOfUse', language)}</Link>
+            {t('signupAgreeAnd', language)}
+            <Link href="/privacy" target="_blank" className="font-semibold text-[#B85C38]">{t('privacyPolicy', language)}</Link>
+            {t('signupAgreeEnd', language)}
+          </p>
           <div className="pt-4">
             <button
               type="submit"

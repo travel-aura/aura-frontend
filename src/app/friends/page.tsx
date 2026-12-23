@@ -70,7 +70,7 @@ export default function FriendsPage() {
 
   const { language } = useLanguage();
 
-  const displayName = (u: UserSearchResult) => u.name || u.email.split("@")[0];
+  const displayName = (u: UserSearchResult) => u.name || t("vieuuUser", language);
 
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-[#F7F3EC]">
@@ -156,11 +156,6 @@ export default function FriendsPage() {
                   <p className="truncate text-[15px] font-semibold text-[#1A1613]">
                     {displayName(user)}
                   </p>
-                  {user.name && (
-                    <p className="truncate text-[12px] text-[#6B5F52]">
-                      {user.email.split("@")[0]}
-                    </p>
-                  )}
                 </Link>
 
                 {/* Follow button */}

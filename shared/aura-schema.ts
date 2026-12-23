@@ -111,6 +111,7 @@ export interface Aura {
   city_name?: string | null;
   country_code?: string | null;
   location_hidden?: boolean;        // true when the poster hid the exact spot (~1 km area)
+  is_hidden?: boolean;              // hidden by moderation; only the owner (and admins) still see it
 }
 
 // 2. Lightweight post for profile/feed display
@@ -237,6 +238,7 @@ export interface UserProfile {
   name: string;             // max 10 chars
   bio: string | null;       // max 100 chars
   avatar_url: string | null;
+  is_admin?: boolean;
 }
 
 // 9. Profile update payload (PUT /api/profile/update)
@@ -262,7 +264,7 @@ export interface AuraWithUser extends Aura {
   user?: {
     id: string;
     name: string;
-    email: string;
+    email?: string;                 // no longer sent for other people
     avatar_url: string | null;
   };
 }
@@ -341,7 +343,7 @@ export interface FollowingResponse {
 export interface UserSearchResult {
   id: string;
   name?: string;
-  email: string;
+  email?: string;                 // no longer sent for other people
   avatar_url?: string | null;
   is_following: boolean;
 }

@@ -66,6 +66,18 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
     return data as T;
 }
 
+export async function apiDelete<T>(path: string): Promise<T> {
+    const res = await fetchWithRefresh(path, () => ({
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include",
+    }));
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error || `Request failed: ${res.status}`);
+    return data as T;
+}
+
 // Available API endpoints:
 // - POST /auth/register
 // - POST /auth/login
